@@ -3,10 +3,17 @@
 A Hammerspoon module for switching between macOS spaces and assigning custom names to them.
 
 # Installation
-Download the [latest release](https://github.com/Hammerspoon/hammerspoon/releases/tag/1.1.0) of hammerspoon
-and drag it to your Applications folder. 
+Follow the [installation instructions](https://www.hammerspoon.org/go/) to install the latest version of 
+Hammerspoon in your Mac.
 
-Then, we will run a command to crea
+Then, we will run commands to create (if not already created) a `~/.hammerspoon` folder, and place our spaces 
+manager in the folder, and make `~/.hammerspoon/init.lua` load the spaces manager module in. 
+
+```bash
+mkdir -p ~/.hammerspoon
+git clone git@github.com:raaidrt/spaces-manager.git ~/.hammerspoon/spaces-manager
+cat 'spaces = require('spaces-manager/spaces') >> ~/.hammerspoon/init.lua
+```
 
 ## Features
 
