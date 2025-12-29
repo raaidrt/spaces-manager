@@ -12,7 +12,8 @@ manager in the folder, and make `~/.hammerspoon/init.lua` load the spaces manage
 ```bash
 mkdir -p ~/.hammerspoon
 git clone git@github.com:raaidrt/spaces-manager.git ~/.hammerspoon/spaces-manager
-cat 'spaces = require('spaces-manager/spaces') >> ~/.hammerspoon/init.lua
+touch ~/.hammerspoon/init.lua
+echo "spaces = require('spaces-manager/spaces')" >> ~/.hammerspoon/init.lua
 ```
 
 ## Features
