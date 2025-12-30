@@ -111,9 +111,11 @@ end
 --------------------------------------------------------------------------------
 
 local renameModal = hs.hotkey.modal.new(HOTKEY_RENAME[1] .. '-' .. HOTKEY_RENAME[2], HOTKEY_RENAME[3])
+local renameModalActive = false
 M.rename_modal = renameModal
 
 function renameModal:exited()
+  renameModalActive = false
   if M.rename_chooser then
     M.rename_chooser:delete()
     M.rename_chooser = nil
@@ -121,7 +123,29 @@ function renameModal:exited()
 end
 
 function renameModal:entered()
+  renameModalActive = true
+
+  local showTime = hs.timer.absoluteTime()
+  local hasRetried = false
+
   M.rename_chooser = hs.chooser.new(function(choice)
+    if not renameModalActive then return end
+
+    local elapsed = (hs.timer.absoluteTime() - showTime) / 1000000 -- ms
+
+    -- Detect spurious cancellation caused by macOS focus-stealing after dialog dismissal.
+    -- If cancelled within 500ms of showing (too fast for user action), re-show the chooser.
+    if not choice and elapsed < DIALOG_FOCUS_SETTLE_TIME and not hasRetried then
+      hasRetried = true
+      hs.timer.doAfter(0.05, function()
+        if renameModalActive and M.rename_chooser then
+          showTime = hs.timer.absoluteTime()
+          M.rename_chooser:show()
+        end
+      end)
+      return
+    end
+
     if choice then
       local _, newName = hs.dialog.textPrompt("Rename Space", "New Name for Space:")
 

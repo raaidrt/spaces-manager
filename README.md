@@ -53,17 +53,19 @@ Custom space names are stored in a nested table keyed by screen ID and space ID.
 
 ### The Dialog Focus Bug
 
-**Problem**: After dismissing `hs.dialog.textPrompt()`, the next chooser that opens gets immediately cancelled (~300ms after appearing).
+**Problem**: After dismissing `hs.dialog.textPrompt()`, the next chooser that opens gets immediately cancelled (~300ms after appearing). This affects both the switch chooser (when opened after renaming) and the rename chooser (when renaming a second time).
 
 **Root Cause**: When the dialog is shown, it activates Hammerspoon. When the dialog is dismissed, macOS has a deferred behavior where it attempts to return focus to the previously active application. This focus-stealing is triggered when a new window (the chooser) appears, causing the chooser to lose focus approximately 300ms after being shown. Since `hs.chooser` auto-dismisses on focus loss, the chooser cancels with a `nil` choice.
 
-**Solution**: The module detects spurious cancellations by checking if the chooser was cancelled within 500ms of being shown (too fast for deliberate user action). When detected, the chooser is re-shown after a brief delay, by which point the focus-stealing behavior has completed.
+**Solution**: Both modals detect spurious cancellations by checking if the chooser was cancelled within 500ms of being shown (too fast for deliberate user action). When detected, the chooser is re-shown after a brief delay, by which point the focus-stealing behavior has completed.
 
 ```lua
 if not choice and elapsed < DIALOG_FOCUS_SETTLE_TIME and not hasRetried then
   hasRetried = true
   hs.timer.doAfter(0.05, function()
-    M.chooser:show()
+    if modalActive and chooser then
+      chooser:show()
+    end
   end)
   return
 end
@@ -71,7 +73,7 @@ end
 
 ### Safety Guards
 
-1. **Modal Active Flag**: The `switchModalActive` flag prevents the re-shown chooser from appearing if the user has already exited the modal (e.g., by pressing Escape during the brief delay).
+1. **Modal Active Flags**: The `switchModalActive` and `renameModalActive` flags prevent the re-shown chooser from appearing if the user has already exited the modal (e.g., by pressing Escape during the brief delay).
 
 2. **Nil Checks on Exit**: The `exited()` functions check if the chooser exists before deleting, handling cases where the modal is exited before the chooser was created.
 
